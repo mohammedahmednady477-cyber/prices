@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة الأسعار</title>
+<meta name="claude:search" content="Animated Arabic pricing page with a glowing particle background, three tilting pricing cards, an interactive plan calculator that builds one combined WhatsApp order, a how-to-subscribe section, copyable contact number, floating WhatsApp button and a light/dark theme toggle. Price list or subscription plans landing page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky glass header, split hero (text right, floating price chips left), ticker, three tilt cards, calculator, three steps, contact. Dark first, light via toggle or system. */
+@property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+:root {
+  --bg: #070e0c; --bg2: #0d1815; --card: #0f1b17;
+  --fg: #eefaf5; --muted: #93aca3; --line: rgba(255,255,255,.09);
+  --mint: #3df5b0; --sky: #5cc8ff; --amber: #ffb84d;
+  --on: #04130d; --glass: rgba(10,20,17,.72); --blob: .45;
+  --font-display: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --font-body: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f1f8f5; --bg2: #e4f0ea; --card: #ffffff;
+    --fg: #0b1a15; --muted: #4c675d; --line: rgba(8,40,28,.12);
+    --mint: #0b8a5f; --sky: #0a74b0; --amber: #b36200;
+    --on: #ffffff; --glass: rgba(241,248,245,.8); --blob: .22;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f1f8f5; --bg2: #e4f0ea; --card: #ffffff;
+  --fg: #0b1a15; --muted: #4c675d; --line: rgba(8,40,28,.12);
+  --mint: #0b8a5f; --sky: #0a74b0; --amber: #b36200;
+  --on: #ffffff; --glass: rgba(241,248,245,.8); --blob: .22;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--bg); }
+.page { position: relative; overflow-x: clip; }
+.wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 76px); }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+
+/* background layers */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: var(--blob); }
+.b1 { width: 440px; height: 440px; background: var(--mint); top: -140px; right: -100px; animation: d1 15s ease-in-out infinite alternate; }
+.b2 { width: 400px; height: 400px; background: var(--sky); top: 38%; left: -160px; animation: d2 18s ease-in-out infinite alternate; }
+.b3 { width: 360px; height: 360px; background: var(--amber); bottom: -140px; right: 18%; animation: d3 20s ease-in-out infinite alternate; opacity: calc(var(--blob) * .75); }
+@keyframes d1 { to { transform: translate(-140px, 180px) scale(1.2); } }
+@keyframes d2 { to { transform: translate(220px, -100px) scale(.9); } }
+@keyframes d3 { to { transform: translate(-240px, -130px) scale(1.15); } }
+.spot { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 20%), color-mix(in srgb, var(--mint) 12%, transparent), transparent 70%); }
+#cf { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+
+/* header */
+.head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.head .wrap { display: flex; align-items: center; gap: 14px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 900; font-size: 20px; margin-inline-end: auto; text-decoration: none; }
+.logo i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--mint), var(--sky)); color: var(--on); font-style: normal; font-size: 18px; animation: wob 5s ease-in-out infinite; }
+@keyframes wob { 50% { transform: rotate(-10deg) scale(1.08); } }
+.nav { display: flex; gap: 4px; }
+.nav a { padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 15px; transition: background .2s, color .2s; }
+.nav a:hover { background: color-mix(in srgb, var(--mint) 14%, transparent); color: var(--fg); }
+
+/* theme toggle — pill switch with sliding knob + rotating sun/moon */
+.ibtn {
+  position: relative;
+  width: 68px; height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mint) 10%, transparent);
+  display: grid; place-items: center;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.ibtn::before {
+  content: "";
+  position: absolute;
+  top: 50%; left: 4px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mint), var(--sky));
+  transform: translateY(-50%);
+  transition: left .45s cubic-bezier(.68,-0.55,.27,1.55), background .35s ease, box-shadow .35s ease;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--mint) 60%, transparent), 0 4px 12px -4px var(--mint);
+  z-index: 1;
+}
+:root[data-theme="light"] .ibtn::before { left: calc(100% - 32px); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .ibtn::before { left: calc(100% - 32px); }
+}
+.ibtn:hover {
+  border-color: color-mix(in srgb, var(--mint) 55%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 12%, transparent);
+}
+.ibtn:hover::before {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--mint) 18%, transparent), 0 6px 18px -4px var(--mint);
+}
+.ibtn:active::before { transform: translateY(-50%) scale(.9); }
+.ibtn svg {
+  position: absolute;
+  top: 50%; left: 4px;
+  width: 16px; height: 16px;
+  transform: translateY(-50%) rotate(0deg) scale(1);
+  color: var(--on);
+  z-index: 2;
+  pointer-events: none;
+  transition: left .45s cubic-bezier(.68,-0.55,.27,1.55), transform .5s cubic-bezier(.68,-0.55,.27,1.55), opacity .3s ease;
+}
+:root[data-theme="light"] .ibtn svg { left: calc(100% - 32px); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .ibtn svg { left: calc(100% - 32px); }
+}
+.ibtn svg#moon { opacity: 1; transform: translateY(-50%) rotate(0deg) scale(1); }
+.ibtn svg#sun { opacity: 0; transform: translateY(-50%) rotate(-90deg) scale(.4); }
+:root[data-theme="light"] .ibtn svg#moon { opacity: 0; transform: translateY(-50%) rotate(90deg) scale(.4); }
+:root[data-theme="light"] .ibtn svg#sun { opacity: 1; transform: translateY(-50%) rotate(0deg) scale(1); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .ibtn svg#moon { opacity: 0; transform: translateY(-50%) rotate(90deg) scale(.4); }
+  :root:not([data-theme="dark"]) .ibtn svg#sun { opacity: 1; transform: translateY(-50%) rotate(0deg) scale(1); }
+}
+.ibtn:hover svg { transform: translateY(-50%) rotate(20deg) scale(1.1); }
+.ibtn:hover svg#sun { transform: translateY(-50%) rotate(0deg) scale(1.1); }
+.ibtn svg#sun { color: #ffd76a; }
+.ibtn svg#moon { color: var(--on); }
+
+/* WhatsApp header button — icon only */
+.mini-wa {
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 8px 22px -8px #25d366;
+  transition: transform .25s cubic-bezier(.68,-0.55,.27,1.55), box-shadow .25s ease;
+}
+.mini-wa:hover { transform: translateY(-3px) scale(1.08) rotate(-8deg); box-shadow: 0 14px 28px -8px #25d366; }
+.mini-wa:active { transform: scale(.94); }
+.mini-wa svg { width: 24px; height: 24px; }
+
+/* hero */
+.hero { padding-block: 64px 48px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 9px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--glass); color: var(--mint); font-size: 15px; font-weight: 700; animation: fd .8s both; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); animation: ping 1.8s infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 var(--mint); } 70%, 100% { box-shadow: 0 0 0 11px transparent; } }
+@keyframes fd { from { opacity: 0; transform: translateY(-18px); } }
+h1 { margin: 18px 0 14px; font-family: var(--font-display); font-weight: 900; font-size: clamp(42px, 8.4vw, 82px); line-height: 1.12; text-wrap: balance; animation: fd .9s .1s both; }
+h1 span { display: block; background: linear-gradient(100deg, var(--mint), var(--sky), var(--amber), var(--mint)); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shim 6s linear infinite; }
+@keyframes shim { to { background-position: -260% 0; } }
+.lead { margin: 0 0 26px; max-width: 38ch; color: var(--muted); font-size: clamp(17px, 2.6vw, 20px); animation: fd 1s .2s both; text-wrap: pretty; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; animation: fd 1s .3s both; }
+.btn { --c: var(--mint); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px; border-radius: 16px; border: 0; text-decoration: none; overflow: hidden; cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--on); background: var(--c); box-shadow: 0 10px 30px -12px var(--c); transition: transform .2s, box-shadow .2s; }
+.btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg); animation: sweep 3.2s ease-in-out infinite; }
+@keyframes sweep { 60%, 100% { left: 130%; } }
+.btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 38px -8px var(--c); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); box-shadow: none; }
+.btn.ghost::after { display: none; }
+.btn.ghost:hover { background: color-mix(in srgb, var(--mint) 12%, transparent); box-shadow: none; }
+
+.stack { position: relative; height: 400px; min-width: 0; }
+.ring { position: absolute; inset: 40px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--mint) 40%, transparent); animation: rot 30s linear infinite; }
+.ring::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--mint) 35%, transparent), transparent 70%); filter: blur(12px); }
+@keyframes rot { to { transform: rotate(360deg); } }
+.mini { --r: 0deg; --c: var(--mint); position: absolute; width: 200px; padding: 16px 18px; border-radius: 22px; background: var(--glass); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 24px 50px -24px var(--c); transform: rotate(var(--r)); animation: fl 5.5s ease-in-out infinite; }
+.mini small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; }
+.mini b { font-family: var(--font-display); font-weight: 900; font-size: 44px; line-height: 1.1; color: var(--c); }
+.mini b em { font-style: normal; font-size: 15px; color: var(--muted); font-weight: 700; margin-inline-start: 6px; }
+.m1 { --r: -6deg; top: 8px; right: 6%; }
+.m2 { --r: 5deg; --c: var(--sky); top: 138px; left: 0; animation-delay: -1.8s; }
+.m3 { --r: -2deg; --c: var(--amber); bottom: 6px; right: 14%; animation-delay: -3.4s; }
+@keyframes fl { 50% { transform: translateY(-16px) rotate(var(--r)); } }
+
+/* ticker */
+.ticker { position: relative; z-index: 2; border-block: 1px solid var(--line); background: var(--glass); overflow: hidden; direction: ltr; }
+.track { display: flex; width: max-content; animation: slide 30s linear infinite; }
+.track span { padding: 12px 28px; font-family: var(--font-display); font-weight: 800; color: var(--muted); white-space: nowrap; font-size: 15px; }
+.track b { color: var(--mint); margin-inline: 10px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* section headings */
+.sec { padding-block: 72px 8px; }
+.sec h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 900; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.2; text-wrap: balance; }
+.sec p.sub { margin: 0 0 34px; color: var(--muted); max-width: 46ch; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; perspective: 1200px; }
+.tilt { transform-style: preserve-3d; transition: transform .15s ease-out; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+.tilt:nth-child(2) { animation-delay: .12s; } .tilt:nth-child(3) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.94); } }
+.card { --c: var(--mint); position: relative; height: 100%; padding: 2px; border-radius: 30px; background: conic-gradient(from var(--ang), color-mix(in srgb, var(--c) 8%, transparent) 0 55%, var(--c) 100%); animation: spin 5s linear infinite; }
+.card.sky { --c: var(--sky); animation-duration: 6.4s; }
+.card.amber { --c: var(--amber); animation-duration: 4.2s; }
+@keyframes spin { to { --ang: 360deg; } }
+.inner { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 16px; padding: 28px 26px 26px; border-radius: 28px; background: linear-gradient(180deg, var(--card), var(--bg2)); }
+.inner::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 26%, transparent), transparent 70%); opacity: 0; transition: opacity .3s; }
+.tilt:hover .inner::before { opacity: 1; }
+.water { position: absolute; left: -26px; bottom: 40px; width: 170px; height: 170px; color: var(--c); opacity: .07; pointer-events: none; }
+.icon { width: 58px; height: 58px; border-radius: 19px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 36%, transparent); animation: bob 3.6s ease-in-out infinite; }
+.icon svg { width: 28px; height: 28px; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-5deg); } }
+.name { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.3; }
+.chip { display: inline-block; margin-top: 6px; padding: 3px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); }
+.price { display: flex; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); }
+.num { font-family: var(--font-display); font-weight: 900; font-size: 76px; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; text-shadow: 0 0 34px color-mix(in srgb, var(--c) 45%, transparent); }
+.cur { color: var(--muted); font-weight: 700; font-size: 19px; }
+.card .btn { background: var(--c); }
+.note { margin: 0; text-align: center; color: var(--muted); font-size: 14px; }
+
+/* calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px; align-items: stretch; }
+.opts { display: grid; gap: 14px; }
+.opt { position: relative; display: block; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; inset: 0; }
+.face { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--glass); transition: transform .2s, border-color .2s, background .2s, box-shadow .2s; }
+.opt:hover .face { transform: translateX(-4px); }
+.tick { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--line); display: grid; place-items: center; transition: all .2s; }
+.tick svg { width: 16px; height: 16px; stroke: var(--on); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s .05s; }
+.t { display: grid; min-width: 0; margin-inline-end: auto; }
+.t b { font-family: var(--font-display); font-weight: 800; font-size: 19px; }
+.t small { color: var(--muted); font-size: 15px; }
+.p { font-family: var(--font-display); font-weight: 900; font-size: 26px; color: var(--c); font-variant-numeric: tabular-nums; }
+.p small { font-size: 14px; color: var(--muted); font-weight: 700; margin-inline-start: 4px; }
+.opt input:checked + .face { border-color: var(--c); background: color-mix(in srgb, var(--c) 11%, var(--bg2)); box-shadow: 0 14px 34px -18px var(--c); }
+.opt input:checked + .face .tick { background: var(--c); border-color: var(--c); }
+.opt input:checked + .face .tick svg { stroke-dashoffset: 0; }
+.opt input:focus-visible + .face { outline: 3px solid var(--sky); outline-offset: 3px; }
+.sum { display: flex; flex-direction: column; gap: 14px; justify-content: center; padding: 30px 26px; border-radius: 28px; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--mint) 12%, var(--card)), var(--card)); position: relative; overflow: hidden; }
+.sum .lab { color: var(--muted); font-weight: 700; }
+.total { font-family: var(--font-display); font-weight: 900; font-size: clamp(64px, 11vw, 92px); line-height: 1; color: var(--mint); font-variant-numeric: tabular-nums; }
+.total small { font-size: 22px; color: var(--muted); margin-inline-start: 10px; font-weight: 700; }
+.picked { margin: 0; color: var(--fg); min-height: 3.3em; }
+.btn.off { opacity: .45; pointer-events: none; filter: grayscale(.6); }
+
+/* steps */
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.steps::before { content: ""; position: absolute; top: 34px; inset-inline: 16%; height: 2px; background: repeating-linear-gradient(90deg, var(--mint) 0 10px, transparent 10px 20px); background-size: 20px 2px; animation: march 1.4s linear infinite; opacity: .5; }
+@keyframes march { to { background-position: -20px 0; } }
+.step { position: relative; text-align: center; padding: 0 6px; }
+.step .n { width: 68px; height: 68px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--mint); color: var(--mint); font-family: var(--font-display); font-weight: 900; font-size: 28px; box-shadow: 0 0 0 8px var(--bg), 0 0 34px -4px var(--mint); }
+.step h3 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 21px; }
+.step p { margin: 0 auto; max-width: 28ch; color: var(--muted); font-size: 16px; }
+
+/* contact */
+.contact { margin-block: 72px 48px; padding: 38px 26px; border-radius: 32px; border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 14%, var(--card)), color-mix(in srgb, var(--sky) 10%, var(--card))); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; position: relative; overflow: hidden; }
+.contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 900; font-size: clamp(26px, 4.6vw, 38px); line-height: 1.25; }
+.contact p { margin: 0; color: var(--muted); }
+.telrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tel { font-family: var(--font-display); font-weight: 900; font-size: 30px; letter-spacing: .06em; direction: ltr; user-select: all; padding: 8px 18px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--mint) 55%, transparent); background: var(--glass); }
+.test-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 13px; font-family: var(--font-display); color: var(--amber); background: color-mix(in srgb, var(--amber) 15%, transparent); border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent); }
+.test-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: ping 1.8s infinite; }
+.foot { padding-block: 0 40px; text-align: center; color: var(--muted); font-size: 14px; }
+
+/* floating whatsapp */
+.fab { position: fixed; z-index: 30; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: 0 14px 34px -8px #25d366; text-decoration: none; animation: pulse 2.4s infinite; transition: transform .2s; }
+.fab:hover { transform: scale(1.1) rotate(-8deg); }
+.fab svg { width: 32px; height: 32px; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.6), 0 14px 34px -8px #25d366; } 70%, 100% { box-shadow: 0 0 0 20px rgba(37,211,102,0), 0 14px 34px -8px #25d366; } }
+
+@supports (animation-timeline: view()) {
+  .step, .sum, .opt, .contact { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  @keyframes up { from { transform: translateY(36px) scale(.97); } }
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 40px 28px; }
+  .stack { height: 330px; max-width: 420px; width: 100%; margin-inline: auto; }
+  .mini { width: 170px; padding: 13px 15px; } .mini b { font-size: 36px; }
+  .m2 { top: 110px; } .nav { display: none; }
+  .grid { grid-template-columns: minmax(0, 1fr); max-width: 460px; margin-inline: auto; }
+  .calc { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 30px; } .steps::before { display: none; }
+  .contact { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .ibtn { width: 60px; height: 34px; }
+  .ibtn::before { width: 26px; height: 26px; }
+  .ibtn svg { width: 15px; height: 15px; }
+  :root[data-theme="light"] .ibtn::before { left: calc(100% - 30px); }
+  :root[data-theme="light"] .ibtn svg { left: calc(100% - 30px); }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .ibtn::before { left: calc(100% - 30px); }
+    :root:not([data-theme="dark"]) .ibtn svg { left: calc(100% - 30px); }
+  }
+  .mini-wa { width: 38px; height: 38px; }
+  .mini-wa svg { width: 21px; height: 21px; }
+  .num { font-size: 68px; } .tel { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="page" dir="rtl" lang="ar">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="spot" aria-hidden="true"></div>
+  <canvas id="cf" aria-hidden="true"></canvas>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="logo" href="#top" data-go="top"><i>ج</i><span>الأسعار</span></a>
+      <nav class="nav" aria-label="أقسام الصفحة">
+        <a href="#plans" data-go="plans">الباقات</a>
+        <a href="#calc" data-go="calc">احسب اشتراكك</a>
+        <a href="#how" data-go="how">إزاي تشترك</a>
+        <a href="#contact" data-go="contact">تواصل</a>
+      </nav>
+      <button class="ibtn" id="theme" type="button" role="switch" aria-checked="false" aria-label="تغيير الوضع بين فاتح وغامق">
+        <svg id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>
+        <svg id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+      </button>
+      <a class="mini-wa" href="#" data-wa="السلام عليكم، عايز أستفسر عن الاشتراك" target="_blank" rel="noopener" aria-label="كلمنا على واتساب">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <div id="top"></div>
+  <div class="wrap hero">
+    <div>
+      <span class="pill"><i class="dot"></i> اشترك في ثواني</span>
+      <h1>أسعار الاشتراك <span>تبدأ من 50 جنيه</span></h1>
+      <p class="lead">حل المنصة لأولى ثانوي وتانية بكالوريا، وحل امتحان توفاس. اختار اللي يناسبك واشترك على واتساب.</p>
+      <div class="cta">
+        <a class="btn" href="#plans" data-go="plans">شوف الباقات</a>
+        <a class="btn ghost" href="#" data-wa="السلام عليكم، عايز أستفسر عن الاشتراك" target="_blank" rel="noopener">كلمنا على واتساب</a>
+      </div>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="mini m1"><small>حل المنصة · أولى ثانوي</small><b>50<em>جنيه</em></b></div>
+      <div class="mini m2"><small>حل المنصة · تانية بكالوريا</small><b>50<em>جنيه</em></b></div>
+      <div class="mini m3"><small>حل امتحان توفاس</small><b>100<em>جنيه</em></b></div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <section id="plans" class="wrap sec">
+    <h2>الباقات</h2>
+    <p class="sub">تلات خدمات بأسعار واضحة. اضغط اشترك وهتفتحلك المحادثة برسالة جاهزة.</p>
+    <div class="grid">
+      <div class="tilt">
+        <article class="card">
+          <div class="inner">
+            <svg class="water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v16H6.500A2.500 2.500 0 0 0 4 21.500z"/><path d="M4 21.500V5.500M9 8h6M9 12h4"/></svg>
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v16H6.500A2.500 2.500 0 0 0 4 21.500z"/><path d="M4 21.500V5.500"/><path d="M9 8h6M9 12h4"/></svg></div>
+            <div><h3 class="name">حل المنصة</h3><span class="chip">أولى ثانوي</span></div>
+            <div class="price"><span class="num" data-to="50">50</span><span class="cur">جنيه</span></div>
+            <a class="btn" href="#" data-wa="السلام عليكم، عايز أشترك في: حل المنصة - أولى ثانوي (50 جنيه)" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg>اشترك</a>
+          </div>
+        </article>
+      </div>
+      <div class="tilt">
+        <article class="card sky">
+          <div class="inner">
+            <svg class="water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg>
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/><path d="M22 9v6"/></svg></div>
+            <div><h3 class="name">حل المنصة</h3><span class="chip">تانية بكالوريا</span></div>
+            <div class="price"><span class="num" data-to="50">50</span><span class="cur">جنيه</span></div>
+            <a class="btn" href="#" data-wa="السلام عليكم، عايز أشترك في: حل المنصة - تانية بكالوريا (50 جنيه)" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg>اشترك</a>
+          </div>
+        </article>
+      </div>
+      <div class="tilt">
+        <article class="card amber">
+          <div class="inner">
+            <svg class="water" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div>
+            <div><h3 class="name">حل امتحان توفاس</h3><span class="chip">حل الامتحان</span></div>
+            <div class="price"><span class="num" data-to="100">100</span><span class="cur">جنيه</span></div>
+            <a class="btn" href="#" data-wa="السلام عليكم، عايز أشترك في: حل امتحان توفاس (100 جنيه)" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg>اشترك</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="calc" class="wrap sec">
+    <h2>احسب اشتراكك</h2>
+    <p class="sub">علّم على اللي محتاجه وشوف الإجمالي، وابعت الطلب كله في رسالة واحدة.</p>
+    <div class="calc">
+      <div class="opts">
+        <label class="opt" style="--c: var(--mint)"><input type="checkbox" id="o1" data-price="50" data-name="حل المنصة - أولى ثانوي" checked><span class="face"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg></span><span class="t"><b>حل المنصة</b><small>أولى ثانوي</small></span><span class="p">50<small>جنيه</small></span></span></label>
+        <label class="opt" style="--c: var(--sky)"><input type="checkbox" id="o2" data-price="50" data-name="حل المنصة - تانية بكالوريا"><span class="face"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg></span><span class="t"><b>حل المنصة</b><small>تانية بكالوريا</small></span><span class="p">50<small>جنيه</small></span></span></label>
+        <label class="opt" style="--c: var(--amber)"><input type="checkbox" id="o3" data-price="100" data-name="حل امتحان توفاس" checked><span class="face"><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg></span><span class="t"><b>حل امتحان توفاس</b><small>حل الامتحان</small></span><span class="p">100<small>جنيه</small></span></span></label>
+      </div>
+      <div class="sum">
+        <span class="lab">الإجمالي</span>
+        <div class="total"><span id="total">150</span><small>جنيه</small></div>
+        <p class="picked" id="picked" aria-live="polite"></p>
+        <a class="btn" id="order" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg><span id="orderlab">ابعت الطلب على واتساب</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap sec">
+    <h2>إزاي تشترك</h2>
+    <p class="sub">تلات خطوات وخلاص.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>اختار الباقة</h3><p>حدد الخدمة اللي محتاجها من الباقات أو من الحاسبة.</p></div>
+      <div class="step"><div class="n">2</div><h3>اضغط اشترك</h3><p>هتفتحلك محادثة واتساب فيها رسالة جاهزة بالباقة وسعرها.</p></div>
+      <div class="step"><div class="n">3</div><h3>ابعت الرسالة</h3><p>ابعتها وكمّل الاشتراك معانا على واتساب.</p></div>
+    </div>
+  </section>
+
+  <section id="contact" class="wrap">
+    <div class="contact">
+      <div>
+        <h2>عندك سؤال قبل ما تشترك؟</h2>
+        <p>كلمنا على واتساب على الرقم ده.</p>
+      </div>
+      <div class="telrow">
+        <span class="tel" id="num" data-test="true">01000000000</span>
+        <span class="test-badge">رقم تجريبي</span>
+        <button class="btn ghost" id="copy" type="button">انسخ الرقم</button>
+        <a class="btn" href="#" data-wa="السلام عليكم، عايز أستفسر عن الاشتراك" target="_blank" rel="noopener">افتح واتساب</a>
+      </div>
+    </div>
+    <p class="foot">الأسعار بالجنيه المصري</p>
+  </section>
+
+  <a class="fab" href="#" data-wa="السلام عليكم، عايز أستفسر عن الاشتراك" target="_blank" rel="noopener" aria-label="كلمنا على واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.200.1.300 0 .5l-.3.4-.4.4c-.1.100-.3.300-.1.600.2.300.7 1.200 1.500 1.900 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg></a>
+</div>
+
+<script>
+(function () {
+  // TEST number — replace both PHONE and the #num text with the real number before going live
+  var PHONE = "201000000000"; // TEST
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(s) { return document.querySelector(s); }
+  function all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function wa(msg) { return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg); }
+
+  all("[data-wa]").forEach(function (a) { a.href = wa(a.dataset.wa); });
+
+  // smooth in-page navigation
+  all("[data-go]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var t = document.getElementById(a.dataset.go);
+      if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  });
+
+  // theme toggle
+  function effective() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  function syncIcons() {
+    var d = effective() === "dark";
+    var sw = $("#theme");
+    sw.setAttribute("aria-checked", d ? "false" : "true");
+    readCol();
+  }
+  try { var saved = localStorage.getItem("pr-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  $("#theme").addEventListener("click", function () {
+    var next = effective() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("pr-theme", next); } catch (e) {}
+    syncIcons();
+  });
+
+  // ticker
+  var items = ["حل المنصة أولى ثانوي 50 جنيه", "حل المنصة تانية بكالوريا 50 جنيه", "حل امتحان توفاس 100 جنيه"];
+  var h = "";
+  for (var r = 0; r < 4; r++) items.forEach(function (t) { h += "<span>" + t + "<b>●</b></span>"; });
+  $("#track").innerHTML = h + h;
+
+  // particle network
+  var cv = $("#fx"), cx = cv.getContext("2d"), W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, col = { m: "#3df5b0", s: "#5cc8ff" };
+  function readCol() { var cs = getComputedStyle(root); col.m = cs.getPropertyValue("--mint").trim() || col.m; col.s = cs.getPropertyValue("--sky").trim() || col.s; }
+  function size() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(70, Math.floor(W / 16)); pts = [];
+    for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: 1 + Math.random() * 1.6 });
+  }
+  function draw(move) {
+    cx.clearRect(0, 0, W, H);
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (move) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        var dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 110 && d > 0) { p.x += dx / d * 1.4; p.y += dy / d * 1.4; }
+      }
+      cx.globalAlpha = .75; cx.fillStyle = col.m; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+      for (var j = i + 1; j < pts.length; j++) {
+        var q = pts[j], ax = p.x - q.x, ay = p.y - q.y, dd = ax * ax + ay * ay;
+        if (dd < 14400) { cx.globalAlpha = (1 - dd / 14400) * .32; cx.strokeStyle = col.s; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
+      }
+      var mx = p.x - mouse.x, my = p.y - mouse.y, md = mx * mx + my * my;
+      if (md < 22500) { cx.globalAlpha = (1 - md / 22500) * .5; cx.strokeStyle = col.m; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(mouse.x, mouse.y); cx.stroke(); }
+    }
+    cx.globalAlpha = 1;
+  }
+  function loop() { draw(true); requestAnimationFrame(loop); }
+  size(); readCol(); syncIcons();
+  window.addEventListener("resize", function () { size(); if (reduce) draw(false); });
+  if (reduce) draw(false); else loop();
+
+  window.addEventListener("pointermove", function (e) {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    root.style.setProperty("--sx", e.clientX + "px"); root.style.setProperty("--sy", e.clientY + "px");
+  }, { passive: true });
+  window.addEventListener("pointerleave", function () { mouse.x = mouse.y = -999; });
+
+  // count-up when the cards scroll into view
+  function countTo(el, to, dur, from) {
+    var t0 = performance.now();
+    (function tick(now) {
+      var p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = to;
+    })(t0);
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { countTo(en.target, +en.target.dataset.to, 1200, 0); io.unobserve(en.target); } });
+    }, { threshold: .4 });
+    all(".num").forEach(function (n) { io.observe(n); });
+  }
+
+  // card tilt + light
+  if (!reduce) {
+    all(".tilt").forEach(function (t) {
+      var inner = t.querySelector(".inner");
+      t.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var b = t.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+        t.style.transform = "rotateY(" + ((x - .5) * 14) + "deg) rotateX(" + ((.5 - y) * 14) + "deg) translateZ(10px)";
+        inner.style.setProperty("--mx", (x * 100) + "%"); inner.style.setProperty("--my", (y * 100) + "%");
+      });
+      t.addEventListener("pointerleave", function () { t.style.transform = ""; });
+    });
+  }
+
+  // calculator
+  var boxes = all(".opt input"), shown = 150, order = $("#order");
+  function update() {
+    var sel = boxes.filter(function (b) { return b.checked; });
+    var sum = sel.reduce(function (a, b) { return a + (+b.dataset.price); }, 0);
+    var names = sel.map(function (b) { return b.dataset.name; });
+    $("#picked").textContent = names.length ? names.join(" + ") : "لسه مختارتش أي باقة.";
+    if (reduce) { $("#total").textContent = sum; } else { countTo($("#total"), sum, 450, shown); }
+    shown = sum;
+    if (names.length) {
+      order.classList.remove("off"); order.removeAttribute("aria-disabled");
+      order.href = wa("السلام عليكم، عايز أشترك في: " + names.join(" + ") + " (الإجمالي " + sum + " جنيه)");
+      $("#orderlab").textContent = "ابعت الطلب على واتساب";
+    } else {
+      order.classList.add("off"); order.setAttribute("aria-disabled", "true"); order.href = "#";
+      $("#orderlab").textContent = "اختار باقة الأول";
+    }
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", update); });
+  update();
+
+  // confetti
+  var cf = $("#cf"), cc = cf.getContext("2d"), bits = [], running = false;
+  function cfSize() { cf.width = window.innerWidth; cf.height = window.innerHeight; }
+  cfSize(); window.addEventListener("resize", cfSize);
+  function burst(x, y) {
+    if (reduce) return;
+    var colors = [col.m, col.s, "#ffb84d", "#ffffff"];
+    for (var i = 0; i < 46; i++) {
+      var a = Math.random() * 6.283, s = 3 + Math.random() * 7;
+      bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1, c: colors[i % 4] });
+    }
+    if (!running) { running = true; requestAnimationFrame(cfTick); }
+  }
+  function cfTick() {
+    cc.clearRect(0, 0, cf.width, cf.height);
+    bits = bits.filter(function (b) { return b.life > 0; });
+    bits.forEach(function (b) {
+      b.vy += .28; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= .014;
+      cc.save(); cc.globalAlpha = Math.max(b.life, 0); cc.translate(b.x, b.y); cc.rotate(b.rot); cc.fillStyle = b.c; cc.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cc.restore();
+    });
+    if (bits.length) requestAnimationFrame(cfTick); else { running = false; cc.clearRect(0, 0, cf.width, cf.height); }
+  }
+  all(".card .btn, #order, .cta .btn:not(.ghost):not([data-go]), .telrow .btn:not(.ghost)").forEach(function (b) {
+    b.addEventListener("click", function (e) { if (!b.classList.contains("off")) burst(e.clientX, e.clientY); });
+  });
+
+  // copy number
+  var copyBtn = $("#copy"), numEl = $("#num");
+  function selectNum() { try { var rg = document.createRange(); rg.selectNodeContents(numEl); var s = window.getSelection(); s.removeAllRanges(); s.addRange(rg); } catch (e) {} }
+  function flash(t) { copyBtn.textContent = t; setTimeout(function () { copyBtn.textContent = "انسخ الرقم"; }, 1800); }
+  copyBtn.addEventListener("click", function () {
+    var n = numEl.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(n).then(function () { flash("اتنسخ"); }, function () { selectNum(); flash("الرقم متحدد، انسخه"); });
+    } else { selectNum(); flash("الرقم متحدد، انسخه"); }
+  });
+})();
+</script>
+</body>
+</html>
